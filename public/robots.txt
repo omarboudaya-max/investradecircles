@@ -1,0 +1,23 @@
+# https://www.investraders.net/robots.txt
+User-agent: *
+Allow: /
+
+# Member-only pages (they redirect to the login page)
+Disallow: /admin
+Disallow: /home
+Disallow: /onboarding
+Disallow: /profile
+Disallow: /messages
+Disallow: /notifications
+Disallow: /saved
+Disallow: /post/
+Disallow: /circle/
+Disallow: /all-circles
+Disallow: /my-circles
+Disallow: /create-circle
+Disallow: /create-poll
+Disallow: /join-circle
+Disallow: /forgot-password
+Disallow: /reset-password
+
+Sitemap: https://www.investraders.net/sitemap.xml

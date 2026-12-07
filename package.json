@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node scripts/generate-sitemap.mjs && vite build",
     "lint": "eslint . --quiet",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc -p ./jsconfig.json",
@@ -15,7 +15,8 @@
     "scrape-circles": "node scrape-circles-ai.mjs",
     "news-agent": "node scripts/news-agent/index.mjs",
     "news-agent:dry": "node scripts/news-agent/index.mjs --dry-run",
-    "news-agent:now": "node scripts/news-agent/index.mjs --now"
+    "news-agent:now": "node scripts/news-agent/index.mjs --now",
+    "sitemap": "node scripts/generate-sitemap.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.6",
