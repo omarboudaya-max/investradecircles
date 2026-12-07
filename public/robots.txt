@@ -19,5 +19,7 @@ Disallow: /create-poll
 Disallow: /join-circle
 Disallow: /forgot-password
 Disallow: /reset-password
+# Bare app shell (fallback for member pages)
+Disallow: /app$
 
 Sitemap: https://www.investraders.net/sitemap.xml
