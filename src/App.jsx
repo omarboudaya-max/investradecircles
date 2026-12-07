@@ -12,6 +12,7 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import PageBoundary from '@/components/layout/PageBoundary';
 import GlobalLoader from '@/components/layout/GlobalLoader';
 import ScrollToTop from '@/components/ScrollToTop';
+import TitleReset from '@/components/TitleReset';
 import AppLayout from '@/components/layout/AppLayout';
 import WebsiteNavbar from '@/components/layout/WebsiteNavbar';
 import WebsiteFooter from '@/components/layout/WebsiteFooter';
@@ -152,6 +153,7 @@ function App() {
             <QueryClientProvider client={queryClientInstance}>
               <Router>
                 <ScrollToTop />
+                <TitleReset />
                 <AppRoutes />
               </Router>
               <Toaster />
