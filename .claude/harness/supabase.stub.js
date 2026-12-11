@@ -57,6 +57,8 @@ const FIXTURES = {
 };
 
 function transform(table, result) {
+  // A single-row lookup the public key cannot read (e.g. another member's profile).
+  if (result?.error?.code === 'PGRST116' && FIXTURES[table]) return { ...result, error: null, data: FIXTURES[table]()[0] };
   if (!result || result.error) return result;
   if (FIXTURES[table] && Array.isArray(result.data) && result.data.length === 0) return { ...result, data: FIXTURES[table]() };
   if (PRIVATE_TABLES.has(table)) return { ...result, data: Array.isArray(result.data) ? [] : null, count: 0 };

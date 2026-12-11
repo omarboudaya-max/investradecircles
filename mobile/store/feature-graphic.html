@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- Source of store/feature-graphic.png (1024 x 500). Re-render with headless Chrome:
+     chrome --headless=new --window-size=1024,500 --screenshot=feature-graphic.png feature-graphic.html -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1024px; height: 500px; overflow: hidden; }
+  body {
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 45%, #0891b2 100%);
+    color: #fff; display: flex; align-items: center; gap: 56px; padding: 0 80px; box-sizing: border-box;
+    position: relative;
+  }
+  body::before, body::after { content: ''; position: absolute; border-radius: 50%; background: rgba(255,255,255,0.08); }
+  body::before { width: 420px; height: 420px; right: -120px; top: -160px; }
+  body::after { width: 300px; height: 300px; right: 140px; bottom: -190px; }
+  .icon { width: 200px; height: 200px; border-radius: 44px; background: #fff; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35); display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; z-index: 1; }
+  .icon img { width: 230px; height: 230px; }
+  .text { z-index: 1; }
+  h1 { font-size: 64px; font-weight: 800; margin: 0 0 14px; letter-spacing: -1px; }
+  p { font-size: 27px; line-height: 1.35; margin: 0; max-width: 560px; color: rgba(255,255,255,0.92); font-weight: 500; }
+  .chips { display: flex; gap: 10px; margin-top: 26px; }
+  .chips span { font-size: 17px; font-weight: 600; padding: 8px 16px; border-radius: 999px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28); }
+</style>
+</head>
+<body>
+  <div class="icon"><img src="../assets/icon.png" alt=""></div>
+  <div class="text">
+    <h1>Investraders</h1>
+    <p>Innovateurs, entreprises et investisseurs : trouvez le bon partenaire.</p>
+    <div class="chips"><span>Matchmaker</span><span>Investisseurs</span><span>Cercles d’affaires</span></div>
+  </div>
+</body>
+</html>

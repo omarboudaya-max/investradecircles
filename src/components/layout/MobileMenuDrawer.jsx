@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   X, User, Bookmark, Users, Globe, MessageCircle, Bell, Map,
   ChevronDown, ChevronUp, Settings, HelpCircle, LogOut, 
-  Moon, Sun, Languages, Lock, ShieldCheck, Eye, FileText, MessageSquare
+  Moon, Sun, Languages, Lock, ShieldCheck, Eye, Ban, Trash2, FileText, MessageSquare
 } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
 import { useTheme } from '@/lib/ThemeContext';
@@ -14,7 +14,8 @@ import { supabase } from '@/lib/supabase';
 import { useQuery } from '@tanstack/react-query';
 
 import PrivacySettingsModal from '@/components/layout/PrivacySettingsModal';
-import TermsPrivacyModal from '@/components/layout/TermsPrivacyModal';
+import BlockedMembersDialog from '@/components/account/BlockedMembersDialog';
+import DeleteAccountDialog from '@/components/account/DeleteAccountDialog';
 import ContactSupportModal from '@/components/layout/ContactSupportModal';
 import DownloadAppButton from '@/components/layout/DownloadAppButton';
 
@@ -33,7 +34,8 @@ export default function MobileMenuDrawer({ isOpen, onClose }) {
 
   // Modals state
   const [privacyModalOpen, setPrivacyModalOpen] = useState(false);
-  const [termsModalOpen, setTermsModalOpen] = useState(false);
+  const [blockedOpen, setBlockedOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [contactModalOpen, setContactModalOpen] = useState(false);
 
   const displayName = user?.full_name || user?.email?.split('@')[0] || 'User';
@@ -334,6 +336,24 @@ export default function MobileMenuDrawer({ isOpen, onClose }) {
                         <Eye className="w-4 h-4 text-sky-600" />
                         <span>{t.menuDrawer?.privacySettings || 'Privacy Settings'}</span>
                       </button>
+
+                      {/* Blocked members */}
+                      <button
+                        onClick={() => setBlockedOpen(true)}
+                        className="w-full flex items-center gap-2.5 py-2 text-xs font-medium text-foreground hover:text-primary transition-colors"
+                      >
+                        <Ban className="w-4 h-4 text-orange-600" />
+                        <span>{t.safety?.blockedMembers || 'Blocked members'}</span>
+                      </button>
+
+                      {/* Delete account */}
+                      <button
+                        onClick={() => setDeleteOpen(true)}
+                        className="w-full flex items-center gap-2.5 py-2 text-xs font-medium text-destructive hover:opacity-80 transition-opacity"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                        <span>{t.account?.deleteAccount || 'Delete account'}</span>
+                      </button>
                     </div>
                   )}
                 </div>
@@ -362,13 +382,19 @@ export default function MobileMenuDrawer({ isOpen, onClose }) {
                         <span>{t.menuDrawer?.contactSupport || 'Contact Support'}</span>
                       </button>
 
-                      {/* Terms & Privacy Policy Trigger */}
                       <button
-                        onClick={() => setTermsModalOpen(true)}
+                        onClick={() => handleNav('/terms')}
                         className="w-full flex items-center gap-2 py-1.5 text-muted-foreground hover:text-foreground font-medium transition-colors"
                       >
                         <FileText className="w-4 h-4 text-emerald-600" />
-                        <span>{t.menuDrawer?.termsAndPrivacy || 'Terms & Privacy Policy'}</span>
+                        <span>{t.legal?.terms || 'Terms of use'}</span>
+                      </button>
+                      <button
+                        onClick={() => handleNav('/privacy')}
+                        className="w-full flex items-center gap-2 py-1.5 text-muted-foreground hover:text-foreground font-medium transition-colors"
+                      >
+                        <ShieldCheck className="w-4 h-4 text-sky-600" />
+                        <span>{t.legal?.privacy || 'Privacy policy'}</span>
                       </button>
                     </div>
                   )}
@@ -394,7 +420,8 @@ export default function MobileMenuDrawer({ isOpen, onClose }) {
 
       {/* Modals */}
       <PrivacySettingsModal isOpen={privacyModalOpen} onClose={() => setPrivacyModalOpen(false)} />
-      <TermsPrivacyModal isOpen={termsModalOpen} onClose={() => setTermsModalOpen(false)} />
+      <BlockedMembersDialog open={blockedOpen} onClose={() => setBlockedOpen(false)} />
+      <DeleteAccountDialog open={deleteOpen} onClose={() => setDeleteOpen(false)} />
       <ContactSupportModal isOpen={contactModalOpen} onClose={() => setContactModalOpen(false)} user={user} />
     </>
   );

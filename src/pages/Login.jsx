@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { safeNext, signInWithGoogle } from '@/lib/nativeBridge';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Eye, EyeOff, ChevronRight, ChevronLeft, Lock, Mail } from 'lucide-react';
 import GoogleIcon from '@/components/GoogleIcon';
+import LegalConsent from '@/components/account/LegalConsent';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
@@ -20,6 +22,9 @@ export default function Login() {
   const { isArabic } = useLanguage();
 
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const next = safeNext(searchParams.get('next'));
+  const callbackError = searchParams.get('error');
 
   const handleStep1 = (e) => {
     e.preventDefault();
@@ -40,7 +45,7 @@ export default function Login() {
     try {
       const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
       if (signInError) throw signInError;
-      navigate('/home');
+      navigate(next);
     } catch (err) {
       setError(err.message || t.login.loginFailed || 'Login failed. Please check your credentials.');
     } finally {
@@ -49,7 +54,8 @@ export default function Login() {
   };
 
   const handleGoogleLogin = () => {
-    supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } });
+    setError('');
+    signInWithGoogle(next).catch((err) => setError(err.message || 'Google sign-in failed'));
   };
 
   return (
@@ -90,6 +96,8 @@ export default function Login() {
               <GoogleIcon className="w-5 h-5" />
               {t.login.continueWithGoogle || 'Continue with Google'}
             </button>
+            <LegalConsent action="google" />
+            {callbackError && !error && <p className="text-center text-sm text-destructive">{callbackError}</p>}
 
             <div className="flex items-center gap-3 my-4">
               <div className="flex-1 h-px bg-border" />

@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import PostCard from '@/components/feed/PostCard';
 import ConnectionButton from '@/components/profile/ConnectionButton';
 import MessageButton from '@/components/messaging/MessageButton';
+import MemberSafetyMenu, { useMemberSafety } from '@/components/account/MemberSafetyMenu';
 import CirclesGrid from '@/components/profile/CirclesGrid';
 import ReputationBadges from '@/components/profile/ReputationBadges';
 import PhotosCard from '@/components/profile/PhotosCard';
@@ -16,11 +17,13 @@ import { Camera, MapPin, Edit2, Check, X, Users, Loader2 } from 'lucide-react';
 import ImageLightbox from '@/components/ui/ImageLightbox';
 import ImageCropModal from '@/components/ui/ImageCropModal';
 import { Helmet } from 'react-helmet-async';
+import { useTranslation } from '@/lib/i18n/useTranslation';
 
 export default function UserProfile() {
   const { userId } = useParams();
   const { user: currentUser, refreshProfile } = useAuth();
   const queryClient = useQueryClient();
+  const t = useTranslation();
 
   const isOwnProfile = !userId || userId === currentUser?.id;
   const profileId = isOwnProfile ? currentUser?.id : userId;
@@ -85,6 +88,7 @@ export default function UserProfile() {
   const displayName = isOwnProfile
     ? (currentUser?.full_name || currentUser?.email?.split('@')[0] || 'User')
     : (otherProfile?.full_name || otherProfile?.email?.split('@')[0] || 'User');
+  const profileSafety = useMemberSafety(isOwnProfile ? null : { id: profileId, full_name: displayName });
 
   // Save profile
   const saveProfile = useMutation({
@@ -365,8 +369,9 @@ export default function UserProfile() {
               )
             ) : (
               <div className="flex items-center gap-2">
-                <ConnectionButton currentUserId={currentUser?.id} targetUserId={profileId} />
-                <MessageButton targetUserId={profileId} targetUserName={displayName} />
+                {!profileSafety.blocked && <ConnectionButton currentUserId={currentUser?.id} targetUserId={profileId} />}
+                {!profileSafety.blocked && <MessageButton targetUserId={profileId} targetUserName={displayName} />}
+                <MemberSafetyMenu target={{ id: profileId, full_name: displayName }} />
               </div>
             )}
           </div>
@@ -407,7 +412,14 @@ export default function UserProfile() {
       <PhotosCard userId={profileId} />
 
       {/* Recent Activity */}
-      {posts.length > 0 && (
+      {!isOwnProfile && profileSafety.blocked && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
+          <span>{t.safety?.blockedBanner || 'You blocked this member. Their posts and messages are hidden from you.'}</span>
+          <button onClick={profileSafety.toggleBlock} className="font-semibold text-primary hover:underline">{t.safety?.unblock || 'Unblock'}</button>
+        </div>
+      )}
+
+      {posts.length > 0 && !profileSafety.blocked && (
         <div>
           <h2 className="text-base font-semibold mb-3 px-1">Recent Activity</h2>
           <div className="space-y-3">

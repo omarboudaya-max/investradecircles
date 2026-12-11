@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useBlocks } from '@/hooks/useBlocks';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/AuthContext';
 import { Input } from '@/components/ui/input';
@@ -110,6 +111,7 @@ export default function Messages() {
 
   const getUserById = (id) => allUsers.find((u) => u.id === id);
 
+  const { blockedIds } = useBlocks();
   const conversations = useMemo(() => {
     const combined = [...sentMessages, ...receivedMessages];
     const convMap = {};
@@ -132,8 +134,10 @@ export default function Messages() {
         };
       }
     });
-    return Object.values(convMap).sort((a, b) => new Date(b.lastDate) - new Date(a.lastDate));
-  }, [sentMessages, receivedMessages, allUsers]);
+    return Object.values(convMap)
+      .filter((c) => !blockedIds.has(c.otherId))
+      .sort((a, b) => new Date(b.lastDate) - new Date(a.lastDate));
+  }, [sentMessages, receivedMessages, allUsers, blockedIds]);
 
   const filteredConversations = useMemo(() => {
     const term = search.toLowerCase();
@@ -144,6 +148,7 @@ export default function Messages() {
       const matchingUsers = allUsers.filter(u => 
         u.id !== user?.id && 
         !existingIds.has(u.id) && 
+        !blockedIds.has(u.id) && 
         (u.full_name?.toLowerCase().includes(term) || u.email?.toLowerCase().includes(term))
       );
       
@@ -162,7 +167,7 @@ export default function Messages() {
       return [...existing, ...newConvs];
     }
     return existing;
-  }, [conversations, search, allUsers, user?.id]);
+  }, [conversations, search, allUsers, user?.id, blockedIds]);
 
   useEffect(() => {
     if (!initWithId || !user?.id || allUsers.length === 0) return;

@@ -15,7 +15,7 @@ sessionStorage.setItem('harness_role', role);
 const user = {
   id: HARNESS_USER_ID,
   email: 'harness@example.test',
-  full_name: 'Test Harness',
+  full_name: new URLSearchParams(window.location.search).get('name') || 'Test Harness',
   headline: 'Agri-food exporter looking for distributors in Europe',
   bio: 'Olive oil and dates, export to France and Germany.',
   user_type: 'innovator',

@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { reportThemeToNative } from '@/lib/nativeBridge';
 
 const ThemeContext = createContext();
 
@@ -20,6 +21,7 @@ export function ThemeProvider({ children }) {
       root.classList.remove('dark');
     }
     localStorage.setItem('theme', theme);
+    reportThemeToNative(theme === 'dark');
   }, [theme]);
 
   const toggleTheme = () => {

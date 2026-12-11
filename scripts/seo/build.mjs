@@ -360,6 +360,31 @@ ${p.strategic_value ? `<h2>Atout stratégique</h2><p>${esc(p.strategic_value)}</
   return pages;
 }
 
+// Privacy policy, terms and account deletion, from the same texts the app shows
+// (src/content/legal.js). Google Play reads the privacy policy URL directly.
+function legalPages(LEGAL) {
+  const doc = (key, path, priority) => {
+    const d = LEGAL.fr[key];
+    const body = d.sections.map((s) => [
+      `<h2>${esc(s.h)}</h2>`,
+      s.list ? `<ul>${s.list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '',
+      ...(s.p || []).map((x) => `<p>${esc(x)}</p>`),
+    ].join('')).join('\n');
+    const english = LEGAL.en[key];
+    return {
+      path, changefreq: 'yearly', priority,
+      title: `${d.title} — ${SITE_NAME}`,
+      description: clip(d.intro, 300),
+      jsonld: [breadcrumb([['Accueil', '/'], [d.title, path]])],
+      html: `<h1>${esc(d.title)}</h1><p><em>${esc(d.updated)}</em></p><p class="lead">${esc(d.intro)}</p>${body}
+<p>Contact : <a href="mailto:contact@investraders.net">contact@investraders.net</a></p>
+<hr><h2 lang="en">${esc(english.title)} (English)</h2><p lang="en">${esc(english.intro)}</p>
+${english.sections.map((s) => [`<h3 lang="en">${esc(s.h)}</h3>`, s.list ? `<ul lang="en">${s.list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '', ...(s.p || []).map((x) => `<p lang="en">${esc(x)}</p>`)].join('')).join('\n')}`,
+    };
+  };
+  return [doc('privacy', '/privacy', '0.3'), doc('terms', '/terms', '0.3'), doc('deletion', '/account-deletion', '0.2')];
+}
+
 function sitemap(pages) {
   const urls = pages.map((p) => [
     '  <url>', `    <loc>${esc(SITE + p.path)}</loc>`, p.lastmod ? `    <lastmod>${p.lastmod}</lastmod>` : '',
@@ -381,7 +406,8 @@ async function main() {
   loadEnv();
   const t = (await import(pathToFileURL(path.join(ROOT, 'src/lib/i18n/translations/fr.js')).href)).default;
   const ev = (await import(pathToFileURL(path.join(ROOT, 'src/lib/i18n/investradeEventTranslations.js')).href)).EVENT_I18N.fr;
-  let pages = staticPages(t, ev);
+  const { LEGAL } = await import(pathToFileURL(path.join(ROOT, 'src/content/legal.js')).href);
+  let pages = staticPages(t, ev).concat(legalPages(LEGAL));
   try {
     pages = pages.concat(await investmentPages());
   } catch (error) {

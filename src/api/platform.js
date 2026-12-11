@@ -185,3 +185,48 @@ export async function reportPost({ user, post, reason = '' }) {
   })));
   return { stored: !error };
 }
+
+export async function reportUser({ user, target, reason = '' }) {
+  if (!user?.id) throw new Error('Please sign in to report a member.');
+  if (!target?.id || target.id === user.id) throw new Error('This member cannot be reported.');
+  const { error } = await supabase.from('UserReport').insert({
+    reported_id: target.id, reporter_id: user.id, reason: reason.slice(0, 500), status: 'NEW',
+  });
+  if (error && !isMissingSchema(error) && error.code !== '23505') throw new Error(error.message);
+  const admins = (await adminIds()).filter((id) => id !== user.id);
+  await notify(admins.map((id) => ({
+    user_id: id, type: 'user_report', is_read: false, target_url: `/profile/${target.id}`,
+    message: `${displayName(user)} reported the member ${target.full_name || 'a member'}${reason ? `: ${reason.slice(0, 120)}` : ''}`,
+  })));
+  return { stored: !error };
+}
+
+// ── Account deletion ────────────────────────────────────────────────────────
+
+/**
+ * Permanently delete the signed-in member's account: their uploaded files first
+ * (through the Storage API, which the database cannot do), then every record,
+ * then the sign-in account itself. Signs out on success.
+ */
+export async function deleteMyAccount() {
+  const { data: files, error: listError } = await supabase.rpc('my_storage_objects');
+  if (!listError && Array.isArray(files) && files.length) {
+    const byBucket = new Map();
+    for (const file of files) byBucket.set(file.bucket_id, [...(byBucket.get(file.bucket_id) || []), file.name]);
+    for (const [bucket, names] of byBucket) {
+      for (let i = 0; i < names.length; i += 100) {
+        // A file that cannot be removed must not stop the account deletion.
+        await supabase.storage.from(bucket).remove(names.slice(i, i + 100)).catch(() => {});
+      }
+    }
+  }
+
+  const { error } = await supabase.rpc('delete_my_account');
+  if (error) {
+    if (error.code === 'PGRST202' || isMissingSchema(error)) {
+      throw new Error('Account deletion is not available yet. Please email contact@investraders.net and we will delete your account.');
+    }
+    throw new Error(error.message);
+  }
+  await supabase.auth.signOut().catch(() => {});
+}

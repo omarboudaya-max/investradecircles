@@ -28,6 +28,7 @@ const Login = lazy(() => import('@/pages/Login'));
 const Register = lazy(() => import('@/pages/Register'));
 const ForgotPassword = lazy(() => import('@/pages/ForgotPassword'));
 const ResetPassword = lazy(() => import('@/pages/ResetPassword'));
+const LegalPage = lazy(() => import('@/pages/LegalPage'));
 const Onboarding = lazy(() => import('@/pages/Onboarding'));
 const Home = lazy(() => import('@/pages/Home'));
 const CreateCircle = lazy(() => import('@/pages/CreateCircle'));
@@ -103,6 +104,11 @@ const AppRoutes = () => {
       <Route path="/utica-presentation" element={<Navigate to="/utica-command?fullscreen=true" replace />} />
 
       <Route element={<SmartInvestmentLayout />}>
+        <Route path="/privacy" element={<LegalPage doc="privacy" />} />
+        <Route path="/terms" element={<LegalPage doc="terms" />} />
+        <Route path="/account-deletion" element={<LegalPage doc="deletion" />} />
+        {['/privacy-policy', '/confidentialite'].map((path) => <Route key={path} path={path} element={<Navigate to="/privacy" replace />} />)}
+        {['/delete-account', '/supprimer-compte'].map((path) => <Route key={path} path={path} element={<Navigate to="/account-deletion" replace />} />)}
         <Route path="/investment-map" element={<InvestmentMap />} />
         <Route path="/investment-network" element={<InvestmentNetwork />} />
         <Route path="/investment-network/fund/:fundSlug" element={<FundProfileDetail />} />

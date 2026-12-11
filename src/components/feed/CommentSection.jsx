@@ -8,6 +8,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { Link } from 'react-router-dom';
 import { CACHE } from '@/lib/query-client';
 import { useTranslation } from '@/lib/i18n/useTranslation';
+import { useBlocks } from '@/hooks/useBlocks';
 
 const REACTION_EMOJIS = ['👍', '❤️', '😂', '🔥', '💡'];
 const COMMENT_EMOJIS = ['😀','😂','❤️','🔥','👍','🎉','💰','📈','💡','🚀','😎','🤔','💪','🙏','✅','⚡','🌟','😮','👏','🤑'];
@@ -64,10 +65,12 @@ export default function CommentSection({ postId, postAuthorId }) {
   const [mentionQuery, setMentionQuery] = useState('');
   const [mentionStartIndex, setMentionStartIndex] = useState(-1);
 
-  const { data: comments = [] } = useQuery({
+  const { blockedIds } = useBlocks();
+  const { data: allComments = [] } = useQuery({
     queryKey: ['comments', postId],
     queryFn: () => supabase.from('Comment').select('*').match({ post_id: postId }).order('created_date', { ascending: false }).limit(100).then(res => res.data || []),
   });
+  const comments = blockedIds.size ? allComments.filter((c) => !blockedIds.has(c.created_by_id)) : allComments;
 
   useEffect(() => {
     const channel = supabase.channel(`public:Comment:${postId}`)

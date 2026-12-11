@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useBlocks } from '@/hooks/useBlocks';
 import { useAuth } from '@/lib/AuthContext';
 import StoryViewer from './StoryViewer';
 import CreateStoryModal from './CreateStoryModal';
@@ -34,6 +35,7 @@ export default function StoryBar() {
   ].filter(Boolean);
 
   // Fetch all active stories (within 24h)
+  const { blockedIds } = useBlocks();
   const { data: allStories = [] } = useQuery({
     queryKey: ['stories'],
     queryFn: () => supabase.from('Story').select('*').order('created_date', { ascending: false }).limit(100).then(res => res.data || []),
@@ -42,7 +44,7 @@ export default function StoryBar() {
   });
 
   // Only stories from connections + own
-  const relevantStories = allStories.filter((s) => connectionIds.includes(s.author_id));
+  const relevantStories = allStories.filter((s) => connectionIds.includes(s.author_id) && !blockedIds.has(s.author_id));
 
   // Group by author
   const grouped = {};

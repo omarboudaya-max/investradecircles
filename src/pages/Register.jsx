@@ -5,6 +5,8 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { TrendingUp, Check, ChevronRight, ChevronLeft } from 'lucide-react';
 import GoogleIcon from '@/components/GoogleIcon';
+import LegalConsent from '@/components/account/LegalConsent';
+import { signInWithGoogle } from '@/lib/nativeBridge';
 import { useTranslation } from '@/lib/i18n/useTranslation';
 import { useLanguage } from '@/lib/i18n/LanguageContext';
 
@@ -45,6 +47,7 @@ export default function Register() {
   const [interests, setInterests] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const toggleInterest = (id) => {
     setInterests((prev) =>
@@ -53,7 +56,8 @@ export default function Register() {
   };
 
   const handleGoogleSignUp = () => {
-    supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } });
+    setError('');
+    signInWithGoogle('/home').catch((err) => setError(err.message || 'Google sign-in failed'));
   };
 
   const handleStep1 = (e) => {
@@ -61,6 +65,7 @@ export default function Register() {
     setError('');
     if (password !== confirmPassword) {setError(t.register.passwordMismatch);return;}
     if (password.length < 8) {setError(t.register.passwordTooShort);return;}
+    if (!acceptedTerms) {setError(t.legal?.mustAccept || 'Please accept the terms of use and the privacy policy to continue.');return;}
     setStep(2);
   };
 
@@ -93,7 +98,8 @@ export default function Register() {
             last_name: lastName,
             user_type: userType,
             business_type: businessType || undefined,
-            interests
+            interests,
+            terms_accepted_at: new Date().toISOString()
           }
         }
       });
@@ -261,6 +267,7 @@ export default function Register() {
                 <GoogleIcon className="w-5 h-5" />
                 Sign up with Google
               </button>
+              <div className="-mt-3 mb-5"><LegalConsent action="google" /></div>
 
               <div className="flex items-center gap-3 mb-5">
                 <div className="flex-1 h-px bg-border" />
@@ -281,6 +288,7 @@ export default function Register() {
                   <label className="text-sm font-medium mb-1.5 block">Confirm Password</label>
                   <Input type="password" placeholder="Repeat password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required className="h-12 rounded-xl" />
                 </div>
+                <LegalConsent action="checkbox" checked={acceptedTerms} onChange={setAcceptedTerms} />
                 <Button type="submit" className="w-full h-12 rounded-xl bg-gradient-to-r from-blue-700 to-blue-500 text-white font-semibold shadow-md mt-2">
                   Continue <ChevronRight className="w-4 h-4 ml-1" />
                 </Button>

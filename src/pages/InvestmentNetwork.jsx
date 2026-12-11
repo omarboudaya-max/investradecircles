@@ -144,10 +144,10 @@ export default function InvestmentNetwork() {
               <div className="flex flex-wrap items-center gap-4 pt-2">
                 <Button
                   size="lg"
-                  className="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold gap-2 shadow-lg shadow-emerald-500/25"
+                  className="h-auto min-h-11 max-w-full whitespace-normal py-3 text-left bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold gap-2 shadow-lg shadow-emerald-500/25"
                   onClick={() => setRegisterOpen(true)}
                 >
-                  <PlusCircle className="w-5 h-5 text-slate-950" /> Represent an Investment Institution / Fund
+                  <PlusCircle className="w-5 h-5 shrink-0 text-slate-950" /> Represent an Investment Institution / Fund
                 </Button>
               </div>
             </div>

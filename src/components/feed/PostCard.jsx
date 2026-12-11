@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, FileText, Download, FileSpreadsheet, File, Trash2, Flag, Link as LinkIcon, Sparkles, Globe2, ArrowRight, Bot } from 'lucide-react';
+import { Ban, Heart, MessageCircle, Share2, Bookmark, MoreHorizontal, FileText, Download, FileSpreadsheet, File, Trash2, Flag, Link as LinkIcon, Sparkles, Globe2, ArrowRight, Bot } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import EmojiReactions from '@/components/feed/EmojiReactions';
 import CommentSection from '@/components/feed/CommentSection';
@@ -20,6 +20,7 @@ import { INTENT_TONES, intentMeta } from '@/lib/investmentNetwork';
 import { extractPostSignal } from '@/lib/intelligence/signals';
 import SentimentBadge from '@/components/intelligence/SentimentBadge';
 import { reportPost } from '@/api/platform';
+import { useMemberSafety } from '@/components/account/MemberSafetyMenu';
 
 export default function PostCard({ post, onDeleted, readOnly = false }) {
   const { user } = useAuth();
@@ -34,6 +35,7 @@ export default function PostCard({ post, onDeleted, readOnly = false }) {
   const navigate = useNavigate();
   const liked = post.liked_by?.includes(user?.id);
   const isOwn = post.created_by_id === user?.id;
+  const authorSafety = useMemberSafety({ id: post.created_by_id, full_name: post.author_name });
   const saved = post.saved_by?.includes(user?.id);
 
   const signal = useMemo(() => extractPostSignal(post.content || '', post.intent_category || 'ANNOUNCEMENT'), [post.content, post.intent_category]);
@@ -153,6 +155,9 @@ export default function PostCard({ post, onDeleted, readOnly = false }) {
     return parts;
   };
 
+  // Posts by a member the reader blocked are not shown anywhere.
+  if (authorSafety.blocked) return null;
+
   return (
     <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
       {/* Header */}
@@ -224,6 +229,11 @@ export default function PostCard({ post, onDeleted, readOnly = false }) {
                 >
                   <Flag className="w-4 h-4 mr-2" /> {t.postCard?.reportPost || 'Report post'}
                 </DropdownMenuItem>
+                {authorSafety.canAct && (
+                  <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={authorSafety.toggleBlock}>
+                    <Ban className="w-4 h-4 mr-2" /> {(t.safety?.blockName || 'Block {name}').replace('{name}', authorSafety.name)}
+                  </DropdownMenuItem>
+                )}
               </>
             )}
           </DropdownMenuContent>
